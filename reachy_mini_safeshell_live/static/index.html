@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SafeShell Live</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<header>
+  <h1>SafeShell Live</h1>
+  <span id="robot" role="status">Robot not connected</span>
+</header>
+<main>
+  <nav id="moves" aria-label="Moves"></nav>
+  <section>
+    <div class="title"><h2 id="title"></h2><p id="note"></p></div>
+    <figure>
+      <figcaption>Head to shell <span class="key"></span></figcaption>
+      <svg id="head" role="img" preserveAspectRatio="none"></svg>
+    </figure>
+    <figure>
+      <figcaption>Rods to shell</figcaption>
+      <svg id="rods" role="img" preserveAspectRatio="none"></svg>
+    </figure>
+    <div class="actions">
+      <button id="safe" class="go">Play with SafeShell</button>
+      <button id="original">Play original</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p id="message" role="alert"></p>
+  </section>
+</main>
+<dialog id="warning">
+  <form method="dialog">
+    <p id="warning-text"></p>
+    <div class="actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="play" class="danger">Play original</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
