@@ -142,11 +142,3 @@ def load(move_id: str) -> DemoMove:
     tr = safeshell.load(source)
     rests = not safeshell.check(tr).ok and safeshell.check(tr, allow_retract=True).ok
     return DemoMove(move_id, title, rests, {"original": sequence(tr), "safeshell": sequence(safeshell.adjust(tr))})
-
-
-def load_all(into: dict[str, DemoMove] | None = None) -> dict[str, DemoMove]:
-    """Every move, added to `into` one at a time so that the page can show the progress."""
-    into = {} if into is None else into
-    for move_id in MOVES:
-        into[move_id] = load(move_id)
-    return into

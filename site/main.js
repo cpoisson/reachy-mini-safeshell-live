@@ -1,0 +1,31 @@
+// Standalone: Pollen's host shell signs in and connects to a robot. Embedded by it: the app.
+// One exact SDK version everywhere: the SDK, the host shell and the robot share a protocol.
+const SDK = "https://cdn.jsdelivr.net/npm/@pollen-robotics/reachy-mini-sdk@1.16.0";
+
+const { ReachyMini } = await import(`${SDK}/+esm`);
+window.ReachyMini = ReachyMini; // the host shell and the embed wait for it
+window.dispatchEvent(new Event("reachymini:ready"));
+
+const params = new URLSearchParams(location.search);
+if (params.get("embedded") === "1" || params.get("embed") === "1") {
+  try {
+    const [{ connectToHost }, { safelyReturnToPose }, { start }] = await Promise.all([
+      import(`${SDK}/host/dist/entry/embed.js`), import(`${SDK}/animation/+esm`), import("./app.js")]);
+    const handle = await connectToHost();
+    const player = await start(handle.reachy);
+    handle.onLeave(async () => {
+      await player.leave();
+      safelyReturnToPose(handle.reachy);
+    });
+  } catch (error) {
+    console.error(error);
+    const p = document.getElementById("boot-error");
+    p.textContent = `Could not start: ${error?.message ?? error}`;
+    p.hidden = false;
+    parent.postMessage({ source: "reachy-mini", type: "embed:error", version: 1, message: String(error), fatal: true },
+      location.origin);
+  }
+} else {
+  const { mountHost } = await import(`${SDK}/host/dist/entry/auto.js`);
+  mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🐢", enableMicrophone: false });
+}

@@ -33,7 +33,6 @@ Left out: `dying1` (heavy hit, and its correction loses expression) and `helpful
 ## Screen
 
 - The list of moves, each with a **Head**, **Rods**, **Head + rods** or **Clear** label.
-- Connection state of the robot.
 - **Play with SafeShell** (default), **Play original**, **Stop** (also Escape).
 - During a move: the predicted head gap and rod slack, for the original and for SafeShell.
 
@@ -54,33 +53,32 @@ The warning must not use `check()`. `check()` tests commanded head poses only: i
 
 ## Technical approach
 
-- An installable Reachy Mini app: it runs on the robot and serves its page on port 8042. GitHub is the source, a Hugging
-  Face Space distributes it. From a computer, `safeshell-live` serves the same page on localhost. Both use the
-  `reachy_mini` SDK.
-- Corrected moves: `safeshell.adjust(move)`. Both versions use the same start pose, timing, antennas and speed (1x).
-- One playback loop for both versions. `safeshell.play()` has no stop, so the app needs its own loop at 50 Hz.
-- Stop ends the stream, then holds the measured pose. It does not cut the torque.
-- Before a move: go to neutral, then to the first frame. After it: return to neutral. Face tracking and speech wobble
-  must be off, because the daemon adds them after SafeShell.
-- The predictions come from `PredictiveFilter.predict_move`, which is internal and can change: SafeShell is
-  pinned to 0.1.0a4. The app computes the predictions at each start.
+- A web app in a static Hugging Face Space. Pollen's host shell does the sign-in, the choice of the robot and the
+  connection. GitHub is the source.
+- Corrected moves: `safeshell.adjust(move)`, computed ahead of time by `tools/export.py`. Both versions use the same
+  timing, antennas and speed (1x).
+- The page uploads the whole sequence (neutral, move, neutral) and the robot plays it on its own clock. The network does
+  not change the motion. If the connection drops, Stop cannot reach the robot and it finishes the move.
+- Stop ends the move, then sets the target to the measured pose, so that the motors do not press on the shell. It does
+  not cut the torque.
+- Face tracking and speech wobble are switched off before each move: the daemon adds them after SafeShell.
+- The predictions come from `PredictiveFilter.predict_move`, which is internal: SafeShell is pinned to 0.1.0a4.
 
 ## Existing work
 
 `reachy_mini_collisions_study/demo/live_ui.py` already plays original and filtered moves on the robot. It is an
-operator tool, tied to the study's code, and its default page has no warning. This app has its own small player, on the
-`reachy_mini` SDK, with the same steps: neutral, first frame, move, neutral, and hold on Stop.
+operator tool, on the local network, and its default page has no warning.
 
 The study says "Never replay a known hit unfiltered". This app makes a deliberate exception, after the warning.
 The study's rule does not change.
 
 ## Tests
 
-- Mock robot: same timing for both versions, warning on every predicted contact (rods included), no motion without
-  the confirmation, Stop during entry, playback and return.
-- Real robot: Charles only. Order: `simple_nod`, then each move with SafeShell, then the originals.
+- Without a robot: the data, and the page with the daemon in mock mode.
+- Real robot: Charles only. Order: `simple_nod` with a Stop, then each move with SafeShell, then the originals.
 
 ## To decide after the first run
 
 1. `boredom2` has no robot label. Keep it if the original shows a visible or audible rod contact.
 2. Sounds: the emotions have a sound file, the dances do not. The app plays no sound, so that a contact can be heard.
+3. Add the `reachy_mini_js_app` tag to `site/README.md`: it lists the app in Pollen's catalogue.

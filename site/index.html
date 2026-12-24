@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SafeShell Live</title>
+<link rel="icon" href="public/icon.svg" type="image/svg+xml">
+<script>
+// The app's style only when embedded: the host shell has its own.
+if (/[?&]embed(ded)?=1/.test(location.search)) document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="style.css">');
+// Hugging Face replaces these placeholders when it serves the file (hf_oauth).
+(function () {
+  var id = "__OAUTH_CLIENT_ID__", scopes = "__OAUTH_SCOPES__", host = "__SPACE_HOST__", space = "__SPACE_ID__";
+  var real = function (v) { return v && v.indexOf("__") !== 0; };
+  if (real(id)) window.huggingface = { variables: { OAUTH_CLIENT_ID: id, OAUTH_SCOPES: real(scopes) ? scopes : "openid profile",
+    SPACE_HOST: real(host) ? host : "", SPACE_ID: real(space) ? space : "" } };
+})();
+// The host shell expects a bundler to define this.
+globalThis.process ??= { env: {} }; globalThis.process.env ??= {}; globalThis.process.env.NODE_ENV ??= "production";
+</script>
+</head>
+<body>
+<!-- Standalone visit: Pollen's host shell (sign-in, robot choice) renders here, then opens this page with ?embedded=1. -->
+<div id="root"></div>
+<main id="app" hidden>
+  <nav id="moves" aria-label="Moves"></nav>
+  <section>
+    <div class="title"><h1 id="title"></h1><p id="note"></p></div>
+    <figure>
+      <figcaption>Head to shell <span class="key"></span></figcaption>
+      <svg id="head" role="img" preserveAspectRatio="none"></svg>
+    </figure>
+    <figure>
+      <figcaption>Rods to shell</figcaption>
+      <svg id="rods" role="img" preserveAspectRatio="none"></svg>
+    </figure>
+    <div class="actions">
+      <button id="safe" class="go">Play with SafeShell</button>
+      <button id="original">Play original</button>
+      <button id="stop">Stop</button>
+    </div>
+    <p id="message" role="status"></p>
+  </section>
+</main>
+<p id="boot-error" role="alert" hidden></p>
+<dialog id="warning">
+  <form method="dialog">
+    <p id="warning-text"></p>
+    <div class="actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="play" class="danger">Play original</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

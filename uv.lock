@@ -1931,38 +1931,30 @@ wheels = [
 ]
 
 [[package]]
-name = "reachy-mini-safeshell-live"
+name = "reachy-mini-safeshell-live-tools"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
-    { name = "fastapi" },
     { name = "numpy" },
     { name = "reachy-mini" },
     { name = "reachy-mini-safeshell" },
-    { name = "requests" },
-    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "fastapi" },
     { name = "numpy" },
-    { name = "reachy-mini", specifier = ">=1.15.1,<1.17" },
+    { name = "reachy-mini", specifier = "==1.16.0" },
     { name = "reachy-mini-safeshell", specifier = "==0.1.0a4" },
-    { name = "requests" },
-    { name = "uvicorn" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
 ]
