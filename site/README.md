@@ -5,7 +5,7 @@ colorFrom: green
 colorTo: gray
 sdk: static
 pinned: false
-license: apache-2.0
+license: other
 hf_oauth: true
 hf_oauth_expiration_minutes: 480
 short_description: Play Reachy Mini moves with and without SafeShell
@@ -41,5 +41,6 @@ SafeShell. The app asks for a confirmation before each original with a predicted
 shell hard. The moves play without their sounds, so that you can hear a contact.
 
 Source: [GitHub](https://github.com/cpoisson/reachy-mini-safeshell-live), Apache-2.0. The moves come from Pollen
-Robotics' emotions library (Apache-2.0) and dances library. Community project, not affiliated with or endorsed by Pollen
+Robotics' emotions library (Apache-2.0) and dances library. Robot model © Pollen Robotics, CC BY-NC-SA
+([details](data/LICENSE.md)). Community project, not affiliated with or endorsed by Pollen
 Robotics.

@@ -27,5 +27,13 @@ if (params.get("embedded") === "1" || params.get("embed") === "1") {
   }
 } else {
   const { mountHost } = await import(`${SDK}/host/dist/entry/auto.js`);
+  // The host shell follows the system's theme, or ?theme=. Ask for the dark one, like the app, then clean the address:
+  // the sign-in returns to it.
+  const address = (change) => { const u = new URL(location.href); change(u.searchParams); history.replaceState(history.state, "", u); };
+  if (!params.has("theme")) {
+    address((q) => q.set("theme", "dark"));
+    new MutationObserver((_, o) => { o.disconnect(); address((q) => q.delete("theme")); })
+      .observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  }
   mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🐢", enableMicrophone: false });
 }

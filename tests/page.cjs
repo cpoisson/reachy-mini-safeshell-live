@@ -4,7 +4,7 @@
 const { chromium } = require("playwright-core");
 const { spawn } = require("child_process"), http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
 const ROOT = path.join(__dirname, ".."), SITE = path.join(ROOT, "site"), DAEMON = 18770, shots = process.argv[2];
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".glb": "model/gltf-binary" };
 
 const EMBED = `export async function connectToHost() {
   const ws = new WebSocket("ws://127.0.0.1:${DAEMON}/ws/sdk"), reachy = new window.ReachyMini({ appName: "test" });
@@ -46,13 +46,14 @@ const EMBED = `export async function connectToHost() {
       try { const s = await (await fetch(`${api}/daemon/status`)).json(); if (s.state === "running") { assert(s.mockup_sim_enabled); break; } } catch (e) { if (e instanceof assert.AssertionError) throw e; }
       assert(k < 200, "the mock daemon did not start"); await sleep(300);
     }
-    browser = await chromium.launch({ channel: "chrome" });
+    browser = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
     const errors = [], p = await browser.newPage({ viewport: { width: 1180, height: 640 } });
     p.on("pageerror", (e) => errors.push(String(e)));
     p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     await p.route("**/host/dist/entry/embed.js", (r) => r.fulfill({ contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: EMBED }));
-    await p.goto(`${url}?embedded=1`); await p.waitForSelector("#app:not([hidden])", { timeout: 30000 });
-    const message = () => p.textContent("#message"), pick = (id) => p.click(`nav [data-id="${id}"]`);
+    await p.goto(`${url}?embedded=1`); await p.waitForSelector("#app main", { timeout: 30000 });
+    await p.waitForFunction(() => window.stageReady, null, { timeout: 60000 });
+    const message = () => p.textContent("#message"), pick = async (id, version = "safeshell") => { await p.click(`nav [data-id="${id}"]`); await p.click(`[data-version=${version}]`); };
     const says = (t, timeout = 20000) => p.waitForFunction((t) => document.querySelector("#message").textContent.startsWith(t), t, { timeout });
     const idle = (timeout = 40000) => p.waitForFunction(() => document.querySelector("#stop").disabled, null, { timeout });
     const plays = () => p.evaluate(() => window.sent.filter((m) => m.type === "play_uploaded_move").length);
@@ -63,7 +64,7 @@ const EMBED = `export async function connectToHost() {
     // Every original with a warning asks, and Cancel or Escape plays nothing.
     for (const m of JSON.parse(fs.readFileSync(path.join(SITE, "data/moves.json"))).moves) {
       if (!m.versions.original.warning) continue;
-      await pick(m.id); await p.click("#original");
+      await pick(m.id, "original"); await p.click("#play");
       assert.equal(await p.textContent("#warning-text"), m.versions.original.warning);
       if (shots && m.id === "dance2") await p.screenshot({ path: `${shots}/warning.png` });
       if (m.id === "fear1") await p.keyboard.press("Escape"); else await p.click("#warning button[value=cancel]");
@@ -71,12 +72,12 @@ const EMBED = `export async function connectToHost() {
     await sleep(300); assert.equal(await plays(), 0);
 
     // A whole move, from the sleep pose; ends at neutral.
-    await pick("amazed1"); await p.click("#safe"); await says("Going to the start"); await says("Playing: SafeShell"); await idle();
+    await pick("amazed1"); await p.click("#play"); await says("Going to the start"); await says("Playing on the robot: SafeShell"); await idle();
     assert.equal(await message(), ""); near(flat(await state()), NEUTRAL, 0.01, "neutral at the end");
 
     // A confirmed original; Stop holds, and the target becomes the measured pose.
-    await pick("side_to_side_sway"); await p.click("#original"); await p.click("#warning button[value=play]");
-    await says("Playing: Original"); await sleep(3300);
+    await pick("side_to_side_sway", "original"); await p.click("#play"); await p.click("#warning button[value=play]");
+    await says("Playing on the robot: Original"); await sleep(3300);
     if (shots) await p.screenshot({ path: `${shots}/screen.png` });
     const t = Date.now(); await p.keyboard.press("Escape"); await says("Stopped. The robot holds"); console.log("stop took", Date.now() - t, "ms");
     const a = await state(); await sleep(600); const b = await state();
@@ -84,30 +85,35 @@ const EMBED = `export async function connectToHost() {
     assert.equal(await p.evaluate(() => window.sent.at(-1).type), "set_full_target");
 
     // Stop on the way to the start, and while the move is being sent.
-    await pick("lonely1"); await p.click("#safe"); await says("Going to the start"); await p.click("#stop"); await says("Stopped.");
+    await pick("lonely1"); await p.click("#play"); await says("Going to the start"); await p.click("#stop"); await says("Stopped.");
     await idle(); assert.match(await message(), /holds its position/);
-    let before = await plays(); await p.click("#safe"); await p.click("#stop"); await idle(); assert.match(await message(), /^Stopped\./);
+    let before = await plays(); await p.click("#play"); await p.click("#stop"); await idle(); assert.match(await message(), /^Stopped\./);
     assert.equal(await plays(), before); assert.equal((await (await fetch(`${api}/move/running`)).json()).length, 0);
+
+    if (shots) {
+      await pick("side_to_side_sway"); await p.click("[data-close='1']"); await sleep(6000); await p.screenshot({ path: `${shots}/slow.png` });
+      await p.click("[data-close='0']"); await pick("lonely1");
+    }
 
     // Motors off: refused.
     await fetch(`${api}/motors/set_mode/disabled`, { method: "POST" });
-    await p.click("#safe"); await idle(); assert.match(await message(), /motors are off/);
+    await p.click("#play"); await idle(); assert.match(await message(), /motors are off/);
     await fetch(`${api}/motors/set_mode/enabled`, { method: "POST" });
 
     // The connection drops during a move: the page says so.
-    await pick("simple_nod"); await p.click("#safe"); await says("Playing");
+    await pick("simple_nod"); await p.click("#play"); await says("Playing");
     await p.evaluate(() => window.reachy.dispatchEvent(new CustomEvent("sessionStopped", { detail: { reason: "test" } })));
     await says("Connection lost."); await sleep(500);
 
     // The user leaves during a move: stop, then neutral.
-    await p.click("#safe"); await says("Playing"); await p.evaluate(() => window.leave()); await sleep(4000);
+    await p.click("#play"); await says("Playing"); await p.evaluate(() => window.leave()); await sleep(4000);
     near(flat(await state()), NEUTRAL, 0.01, "neutral after leaving");
 
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await phone.route("**/host/dist/entry/embed.js", (r) => r.fulfill({ contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: EMBED }));
-    await phone.goto(`${url}?embedded=1`); await phone.waitForSelector("#app:not([hidden])");
+    await phone.goto(`${url}?embedded=1`); await phone.waitForSelector("#app main");
     assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "phone: overflow");
-    if (shots) await phone.screenshot({ path: `${shots}/phone.png` });
+    if (shots) { await phone.waitForFunction(() => window.stageReady, null, { timeout: 30000 }); await phone.click('nav [data-id="dance2"]'); await sleep(4000); await phone.screenshot({ path: `${shots}/phone.png` }); }
 
     // Standalone: Pollen's host shell shows its sign-in.
     const shell = await browser.newPage({ viewport: { width: 1180, height: 760 } }); shell.on("pageerror", (e) => errors.push(`shell: ${e}`));

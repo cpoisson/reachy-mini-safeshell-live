@@ -57,6 +57,7 @@ class Sequence:
     end: int  # one past its last frame
     head_mm: np.ndarray  # predicted gap between the head and the shell
     rods_mm: np.ndarray  # predicted slack of the rod rule; negative: contact
+    poses: np.ndarray  # predicted head poses, in the frame that turns with the body
 
     @property
     def head_min(self) -> float:
@@ -134,7 +135,7 @@ def sequence(tr) -> Sequence:
     head, rods = np.asarray(p["head"], float), np.asarray(p["rod_slack"], float)
     if not (len(head) == len(rods) == len(targets) and np.isfinite(head).all() and np.isfinite(rods).all()):
         raise ValueError(f"{tr.name}: the prediction is incomplete")
-    return Sequence(targets, len(lead), len(lead) + len(move), head, rods)
+    return Sequence(targets, len(lead), len(lead) + len(move), head, rods, np.array(p["poses"], float))
 
 
 def load(move_id: str) -> DemoMove:

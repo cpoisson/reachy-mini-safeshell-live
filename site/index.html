@@ -22,36 +22,35 @@ globalThis.process ??= { env: {} }; globalThis.process.env ??= {}; globalThis.pr
 <body>
 <!-- Standalone visit: Pollen's host shell (sign-in, robot choice) renders here, then opens this page with ?embedded=1. -->
 <div id="root"></div>
-<main id="app" hidden>
-  <nav id="moves" aria-label="Moves"></nav>
-  <section>
-    <div class="title"><h1 id="title"></h1><p id="note"></p></div>
-    <figure>
-      <figcaption>Head to shell <span class="key"></span></figcaption>
-      <svg id="head" role="img" preserveAspectRatio="none"></svg>
-    </figure>
-    <figure>
-      <figcaption>Rods to shell</figcaption>
-      <svg id="rods" role="img" preserveAspectRatio="none"></svg>
-    </figure>
-    <div class="actions">
-      <button id="safe" class="go">Play with SafeShell</button>
-      <button id="original">Play original</button>
-      <button id="stop">Stop</button>
+<div id="app" hidden>
+  <canvas id="stage" aria-label="3D view of Reachy Mini"></canvas>
+  <header><nav id="moves" aria-label="Moves"></nav></header>
+  <div id="gap" hidden><output id="mm"></output><span id="part"></span></div>
+  <main>
+    <div class="tabs" role="group" aria-label="Part"><button data-part="head">Head</button><button data-part="rods">Rods</button></div>
+    <small id="source">Simulated with SafeShell</small>
+    <h1 id="title"></h1>
+    <ul id="legend"><li style="--c:var(--red)">Original</li><li style="--c:var(--teal)">SafeShell</li></ul>
+    <canvas id="chart" role="img"></canvas>
+    <div class="row">
+      <div class="switch" id="version" role="group" aria-label="Version"><button data-version="original">Original</button><button data-version="safeshell">SafeShell</button></div>
+      <div class="switch" id="pace" role="group" aria-label="View"><button data-close="0">Full speed</button><button data-close="1">Slow view</button></div>
     </div>
+    <div class="row"><button id="play" class="go"></button><button id="stop">Stop</button></div>
     <p id="message" role="status"></p>
-  </section>
-</main>
+  </main>
+</div>
 <p id="boot-error" role="alert" hidden></p>
 <dialog id="warning">
   <form method="dialog">
     <p id="warning-text"></p>
-    <div class="actions">
+    <div class="row">
       <button value="cancel" autofocus>Cancel</button>
       <button value="play" class="danger">Play original</button>
     </div>
   </form>
 </dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>
