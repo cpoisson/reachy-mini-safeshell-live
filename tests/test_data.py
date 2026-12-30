@@ -39,8 +39,9 @@ def test_sequences(name):
         moving[version] = targets[summary["start"]:fresh.versions[version].end]
     a, b = moving.values()
     assert [t["antennas"] for t in a] == [t["antennas"] for t in b]
-    same = np.allclose([t["head"] for t in a], [t["head"] for t in b], atol=2e-5)
-    assert same == (name == "amazed1") and MOVE_LIST[name]["changed"] == (not same)
+    # The page says that SafeShell does not change the moves without a contact.
+    unchanged = MOVE_LIST[name]["label"] == "Clear"
+    assert unchanged == (name in ("yeah_nod", "amazed1")) == np.allclose([t["head"] for t in a], [t["head"] for t in b], atol=1e-5)
 
 
 def test_ruler():

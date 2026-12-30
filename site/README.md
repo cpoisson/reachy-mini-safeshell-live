@@ -41,8 +41,7 @@ The robot plays each move on its own: if the connection drops, Stop cannot reach
 
 | Move | Original | With SafeShell |
 |---|---|---|
-| Nod | Clear | Changed a little (1.2 mm and 1.6° at most), for more room at the front |
-| Amazed | Clear | Unchanged |
+| Nod, Amazed | Clear | Unchanged |
 | Sway, Bored | The rods hit | The rods stay clear |
 | Dance, Headbang | The head and rods hit | Both stay clear |
 | Lonely, Fear | The head hits | The head stays clear |

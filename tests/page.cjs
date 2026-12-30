@@ -71,8 +71,8 @@ const EMBED = `export async function connectToHost() {
     }
     await sleep(300); assert.equal(await plays(), 0);
 
-    for (const [id, says] of [["simple_nod", "SafeShell changes this move a little"], ["amazed1", "SafeShell does not change this move"]]) {
-      await pick(id); assert.equal(await p.textContent("#title"), says);
+    for (const id of ["yeah_nod", "amazed1"]) {
+      await pick(id); assert.equal(await p.textContent("#title"), "SafeShell does not change this move");
       if (shots) { await sleep(1500); await p.screenshot({ path: `${shots}/${id}.png` }); }
     }
 
@@ -109,7 +109,7 @@ const EMBED = `export async function connectToHost() {
     await fetch(`${api}/motors/set_mode/enabled`, { method: "POST" });
 
     // The connection drops during a move: the page says so.
-    await pick("simple_nod"); await p.click("#play"); await says("Playing");
+    await pick("yeah_nod"); await p.click("#play"); await says("Playing");
     await p.evaluate(() => window.reachy.dispatchEvent(new CustomEvent("sessionStopped", { detail: { reason: "test" } })));
     await says("Connection lost."); await sleep(500);
 

@@ -15,7 +15,7 @@ Gaps are predicted with SafeShell 0.1.0a6 and `reachy_mini` 1.16.0. The predicti
 
 | Move | Shows | Head, original → SafeShell (mm) | Rods, original → SafeShell (mm) | Frames changed | Seen on the robot, original |
 |---|---|---|---|---|---|
-| `simple_nod` | Clear; SafeShell changes it a little (1.2 mm, 1.6° at most) | 8.1 → 8.8 | 4.8 → 4.1 | 88 % | No contact |
+| `yeah_nod` | SafeShell changes nothing | 13.2 → 13.2 | 15.4 → 15.4 | 0 % | Not labelled; smallest measured gap 13.0 mm |
 | `amazed1` | SafeShell changes nothing | 9.4 → 9.4 | 11.3 → 11.3 | 0 % | No contact |
 | `side_to_side_sway` | **Rods only**: rods 2, 3 and 5 | 16.8 → 14.0 | **-7.3** → 2.7 | 95 % | The rods hit both sides |
 | `boredom2` | **Rods only**: rods 3 and 4, short correction | 8.3 → 8.3 | **-7.9** → 1.8 | 15 % | Not labelled |
@@ -28,7 +28,8 @@ Gaps are predicted with SafeShell 0.1.0a6 and `reachy_mini` 1.16.0. The predicti
 With SafeShell, the operator still saw slight rod touches on `side_to_side_sway` and `dance2` (development versions
 with smaller margins, one robot). The demo must not promise zero contact.
 
-Left out: `dying1` (heavy hit, and its correction loses expression) and `helpful1` (still touched after correction).
+Left out: `simple_nod` (clear, but SafeShell changes it a little since 0.1.0a5), `dying1` (heavy hit, and its correction
+loses expression) and `helpful1` (still touched after correction).
 
 ## Screen
 
@@ -76,7 +77,7 @@ The study's rule does not change.
 ## Tests
 
 - Without a robot: the data, and the page with the daemon in mock mode.
-- Real robot: Charles only. Order: `simple_nod` with a Stop, then each move with SafeShell, then the originals.
+- Real robot: Charles only. Order: `yeah_nod` with a Stop, then each move with SafeShell, then the originals.
 
 ## To decide after the first run
 

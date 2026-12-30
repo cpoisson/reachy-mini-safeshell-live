@@ -27,7 +27,7 @@ PEAK_M_S, PEAK_RAD_S = 0.018, math.radians(30)
 MIN_TRAVEL_S = 1.0
 
 MOVES = {
-    "simple_nod": ("dance:simple_nod", "Nod"),
+    "yeah_nod": ("dance:yeah_nod", "Nod"),
     "amazed1": ("emo:amazed1", "Amazed"),
     "side_to_side_sway": ("dance:side_to_side_sway", "Sway"),
     "boredom2": ("emo:boredom2", "Bored"),
@@ -83,12 +83,6 @@ class DemoMove:
         hits = self.hits(version)
         return f"The {' and '.join(hits)} are predicted to hit the shell. Play anyway?".replace(
             "The head are", "The head is") if hits else None
-
-    @property
-    def changed(self) -> bool:
-        """Whether SafeShell changes the move, clear or not."""
-        a, b = ([t.head for t in s.targets[s.start:s.end]] for s in self.versions.values())
-        return not np.allclose(a, b, atol=1e-5)
 
     @property
     def label(self) -> str:

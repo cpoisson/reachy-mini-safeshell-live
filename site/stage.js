@@ -7,7 +7,7 @@ import { toCreasedNormals } from "./vendor/utils/BufferGeometryUtils.js";
 export const TEAL = 0x2fd6c3, AMBER = 0xffb03a, RED = 0xff5a4d;
 const RATE = 50, WATCH = 4; // frames per second; mm under which a gap turns amber
 const FAR = [720, -330, 340], SIDE = [70, 355, 205], BACK = [-110, -350, 215], FRONT = [360, 50, 185];
-const VIEWS = { side_to_side_sway: FRONT, simple_nod: FRONT, amazed1: FRONT, lonely1: [360, 40, 190], fear1: SIDE, waiting: SIDE };
+const VIEWS = { side_to_side_sway: FRONT, yeah_nod: FRONT, amazed1: FRONT, lonely1: [360, 40, 190], fear1: SIDE, waiting: SIDE };
 const LOOK = [470, -250, 260]; // with `look`: one view, then the camera belongs to the user
 const row12 = (a) => new THREE.Matrix4().set(...a, 0, 0, 0, 1);
 const still = (o) => { o.matrixAutoUpdate = false; return o; };

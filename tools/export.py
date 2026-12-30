@@ -22,7 +22,7 @@ def play(s) -> dict:
 
 
 def summary(m) -> dict:
-    return {"id": m.id, "title": m.title, "label": m.label, "rests": m.rests, "changed": m.changed,
+    return {"id": m.id, "title": m.title, "label": m.label, "rests": m.rests,
             "note": "The head rests on the shell." if m.rests else None,
             "versions": {v: {"head": s.head_mm.round(1).tolist(), "rods": s.rods_mm.round(1).tolist(), "start": s.start,
                              "headMin": round(s.head_min, 1), "rodsMin": round(s.rods_min, 1), "warning": m.warning(v)}
