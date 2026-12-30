@@ -104,11 +104,27 @@ async function check(browser, port, real) {
   await page.close();
 }
 
+/** 700 px wide: the card is under the robot. It must not cover the Shell switch or the readouts, and these not the moves. */
+async function medium(browser, port) {
+  const page = await browser.newPage({ viewport: { width: 700, height: 900 } });
+  await page.goto(`http://127.0.0.1:${port}/`); await page.waitForSelector("#moves button"); await wait(1000);
+  const bad = await page.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(q)], bad = [];
+    const cross = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    for (const a of all("#view, #gapHead, #gapRods")) for (const b of all("main, #moves button, #view, .credits")) if (a !== b && cross(box(a), box(b))) bad.push(`${a.id} / ${b.id || b.textContent || b.tagName}`);
+    for (const b of all("#view button, #stop")) { const r = box(b); if (document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== b) bad.push(`${b.textContent} is covered`); }
+    return bad;
+  });
+  if (shots) await page.screenshot({ path: path.join(shots, "medium.png") });
+  assert.deepEqual(bad, [], "700 px wide"); await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     run("-m", "reachy_mini_safeshell_live.local", "--no-browser", "--port", "18772"); await up("http://127.0.0.1:18772/");
     await check(browser, 18772, false);
+    await medium(browser, 18772);
     run("-m", "reachy_mini.daemon.app.main", "--mockup-sim", "--no-media", "--no-wake-up-on-start", "--no-goto-sleep-on-stop",
       "--no-preload-datasets", "--fastapi-host", "127.0.0.1", "--fastapi-port", `${DAEMON}`);
     await up(`http://127.0.0.1:${DAEMON}/api/daemon/status`); await wait(2000);

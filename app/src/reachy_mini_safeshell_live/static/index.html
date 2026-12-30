@@ -24,7 +24,11 @@
 /* Out of the way of the controls: under the Shell switch, and its text opens over the 3D view. */
 .credits{position:fixed;z-index:3;left:22px;bottom:max(16px,env(safe-area-inset-bottom))}
 .credits p{position:absolute;left:-2px;bottom:calc(100% + 8px);width:310px;padding:10px 12px;border-radius:12px;background:#18242bf5;border:1px solid #ffffff2b}
-@media(max-width:899px) and (min-height:501px){.credits{left:14px;top:94px;bottom:auto}.credits p{top:calc(100% + 6px);bottom:auto}}
+/* The card is under the robot: both go to the top. On a phone in landscape, they stay at the bottom. */
+@media(max-width:899px) and (min-height:501px),(max-width:899px) and (orientation:portrait){
+  #view{bottom:auto;top:54px;left:12px}
+  .credits{left:14px;top:94px;bottom:auto}.credits p{top:calc(100% + 6px);bottom:auto}
+}
 #connect{flex:none;min-height:36px;padding:4px 12px;font-size:14px}
 label{display:grid;grid-template-columns:64px 1fr 58px;gap:10px;align-items:center;font-size:14px;color:var(--soft);min-height:32px}
 label output{text-align:right;font-variant-numeric:tabular-nums}
@@ -34,9 +38,9 @@ input[type=range]{width:100%;margin:0;accent-color:var(--blue)}
 .mark{width:4px;height:20px;margin:-10px -2px;border-radius:2px;background:var(--teal);box-shadow:0 0 0 2px #10191d}
 .way{width:calc((100% - 16px)*var(--long,0));height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,var(--teal) 0 4px,#10191d 4px 8px)}.way[hidden]{display:none}
 /* Reachy Mini Control shows an app in a panel of about 450 x 630. */
-@media(max-width:560px){
+@media(max-width:899px),(max-height:500px){
   main{padding:10px 12px}
-  #drive{display:grid;grid-template-columns:148px 1fr;gap:12px;align-items:stretch}
+  #drive{display:grid;grid-template-columns:min(148px,37%) 1fr;gap:12px;align-items:stretch}
   #pad{height:auto;min-height:148px;margin:0}
   label{grid-template-columns:50px 1fr 42px;gap:6px;font-size:12.5px;min-height:30px}
   #controls{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}#controls .row{gap:8px;margin-top:8px}
@@ -44,9 +48,9 @@ input[type=range]{width:100%;margin:0;accent-color:var(--blue)}
   #legend{font-size:12.5px;margin-bottom:6px;gap:0 12px}#message{font-size:13px;margin-top:6px;min-height:1.4em}
   #link{margin-bottom:6px}#connect{min-height:32px}#host{padding:4px 8px;font-size:13px}#hint{display:none}
   #gap{top:54px;gap:10px}#gap span{font-size:11.5px}
-  #view{bottom:auto;top:54px;left:12px}#view span{font-size:12px;padding:0 2px 0 9px}#view button{min-height:32px;padding:3px 8px;font-size:12.5px}
+  #view span{font-size:12px;padding:0 2px 0 9px}#view button{min-height:32px;padding:3px 8px;font-size:12.5px}
 }
-@media(min-width:561px) and (max-height:780px){
+@media(min-width:900px) and (min-height:501px) and (max-height:780px){
   main{padding:12px 16px;bottom:12px}#pad{height:128px}label{min-height:26px}#hint{display:none}
   #controls .row{margin-top:8px}#controls button{min-height:38px;padding:6px 12px}#message{margin-top:6px;font-size:14px;min-height:2.9em}
   #gap{--big:23px;gap:18px}

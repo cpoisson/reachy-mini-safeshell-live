@@ -123,6 +123,9 @@ const EMBED = `export async function connectToHost() {
     assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "phone: overflow");
     if (shots) { await phone.waitForFunction(() => window.stageReady, null, { timeout: 30000 }); await phone.click('nav [data-id="dance2"]'); await sleep(4000); await phone.screenshot({ path: `${shots}/phone.png` }); }
 
+    await phone.setViewportSize({ width: 700, height: 900 }); await phone.click("[data-close='1']");
+    assert(await phone.evaluate(() => { const g = document.querySelector("#gap").getBoundingClientRect(); return g.top >= Math.max(...[...document.querySelectorAll("nav button")].map((b) => b.getBoundingClientRect().bottom)) && g.bottom <= document.querySelector("main").getBoundingClientRect().top; }), "700 px wide: the readout is clear of the moves and of the card");
+
     // Standalone: Pollen's host shell shows its sign-in.
     const shell = await browser.newPage({ viewport: { width: 1180, height: 760 } }); shell.on("pageerror", (e) => errors.push(`shell: ${e}`));
     await shell.goto(url); await shell.click("#compare"); await shell.waitForFunction(() => /sign in/i.test(document.querySelector("#root").innerText), null, { timeout: 30000 });

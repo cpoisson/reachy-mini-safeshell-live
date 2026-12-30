@@ -11,7 +11,7 @@ nav{display:flex;flex-wrap:wrap;gap:2px 4px;margin-left:-8px}
 nav button{flex:none;min-height:36px;padding:4px 8px;border:0;background:none;color:var(--dim);font-size:15px}
 nav button[aria-pressed=true]{color:var(--teal)}
 /* --big: the size of a gap on screen, here and in the app. */
-#gap{--big:clamp(19px,3.1vw,33px);position:fixed;z-index:2;top:max(14px,env(safe-area-inset-top));right:20px;text-align:right}
+#gap{--big:clamp(19px,2.6vw,33px);position:fixed;z-index:2;top:max(14px,env(safe-area-inset-top));right:20px;text-align:right}
 #gap output{display:block;font-size:var(--big);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 #gap span{color:var(--dim);font-size:14px}
 main{position:fixed;z-index:2;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;background:#18242be6;border:1px solid #ffffff1a;border-radius:20px;padding:16px 18px;backdrop-filter:blur(12px)}
@@ -43,7 +43,8 @@ dialog{background:#18242b;color:var(--ink);border:1px solid #ffffff2b;border-rad
 dialog::backdrop{background:#000a}
 #warning-text{font-size:20px;font-weight:600;line-height:1.35;margin-bottom:18px}
 @media(min-width:900px),(orientation:landscape) and (max-height:500px){main{left:auto;right:24px;bottom:24px;transform:none;width:430px;padding:20px}#gap{right:24px}}
-@media(max-width:560px),(max-height:500px){
+/* The card is under the robot, not beside it, or the screen is low: compact. */
+@media(max-width:899px),(max-height:500px){
 header{left:12px;right:0}nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #gap{--big:18px;top:58px;right:14px}#gap span{font-size:12px}
 main{bottom:max(8px,env(safe-area-inset-bottom));padding:10px 12px}h1{font-size:18px;margin-bottom:4px}
