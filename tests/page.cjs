@@ -87,7 +87,8 @@ const EMBED = `export async function connectToHost() {
     // Stop on the way to the start, and while the move is being sent.
     await pick("lonely1"); await p.click("#play"); await says("Going to the start"); await p.click("#stop"); await says("Stopped.");
     await idle(); assert.match(await message(), /holds its position/);
-    let before = await plays(); await p.click("#play"); await p.click("#stop"); await idle(); assert.match(await message(), /^Stopped\./);
+    let before = await plays(); await p.evaluate(() => { document.querySelector("#play").click(); document.querySelector("#stop").click(); }); // at once: on a busy computer, two clicks let the move start
+    await idle(); assert.match(await message(), /^Stopped\./);
     assert.equal(await plays(), before); assert.equal((await (await fetch(`${api}/move/running`)).json()).length, 0);
 
     if (shots) {
@@ -117,9 +118,16 @@ const EMBED = `export async function connectToHost() {
 
     // Standalone: Pollen's host shell shows its sign-in.
     const shell = await browser.newPage({ viewport: { width: 1180, height: 760 } }); shell.on("pageerror", (e) => errors.push(`shell: ${e}`));
-    await shell.goto(url); await shell.waitForFunction(() => /sign in/i.test(document.querySelector("#root").innerText), null, { timeout: 30000 });
+    await shell.goto(url); await shell.click("#compare"); await shell.waitForFunction(() => /sign in/i.test(document.querySelector("#root").innerText), null, { timeout: 30000 });
     if (shots) { await sleep(800); await shell.screenshot({ path: `${shots}/shell.png` }); }
     assert.deepEqual(errors, []);
+    // A plain visit: the first screen, then the sign-in. Back from the sign-in, the first screen does not come again.
+    const first = async (q) => { const v = await browser.newPage({ viewport: { width: 1200, height: 760 } }); await v.goto(url + q); return v; };
+    let v = await first("?__theme=dark"); await v.waitForSelector("#first #stage.ready", { timeout: 60000 });
+    if (shots) await v.screenshot({ path: path.join(shots, "first.png") });
+    await v.click("#get"); assert(await v.isVisible("#install")); await v.click("#install button");
+    await v.click("#compare"); await v.waitForSelector("#root *", { timeout: 60000 }); assert.equal(await v.$("#first"), null); await v.close();
+    v = await first("?code=x&state=y"); await v.waitForSelector("#root *", { timeout: 60000 }); assert.equal(await v.$("#first"), null); await v.close();
     console.log("page: all checks passed");
   } catch (e) {
     const p = browser?.contexts()[0]?.pages()[0];

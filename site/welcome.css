@@ -1,0 +1,15 @@
+/* The first screen, over style.css. */
+body{background:radial-gradient(circle at 50% 30%,#25404a,#10181d 68%)}
+#first #stage{opacity:0;transition:opacity .6s;cursor:default;pointer-events:none}#first #stage.ready{opacity:1}
+#welcome{position:fixed;z-index:2;inset:auto 0 0;padding:70px 20px max(18px,env(safe-area-inset-bottom));text-align:center;max-height:100%;overflow:auto;background:linear-gradient(#10181d00,#10181dcc 22%,#10181d 60%)}
+#welcome h1{font-size:clamp(30px,5.4vw,52px);letter-spacing:-.03em;line-height:1.05;margin:0 0 8px}
+#pitch{max-width:560px;margin:0 auto 18px;color:var(--soft);font-size:clamp(16px,2vw,20px);line-height:1.4}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:0 auto 14px;text-align:left}
+#choices article{display:flex;flex-direction:column;background:#18242be6;border:1px solid #ffffff1a;border-radius:20px;padding:16px 18px;backdrop-filter:blur(12px)}
+#choices small{color:var(--teal);font-size:13px;font-weight:600}
+#choices h2,#install h2{font-size:20px;line-height:1.2;margin:2px 0 6px;letter-spacing:-.01em}
+#choices p{color:var(--soft);font-size:15px;margin-bottom:14px;flex:1}#choices button{flex:none}
+.fine{color:var(--dim);font-size:13.5px}.fine a{color:var(--soft)}
+#install ol{margin:0 0 12px;padding-left:20px}#install li{margin-bottom:8px}#install code{color:var(--soft)}
+@media(max-width:560px){#welcome{padding:60px 12px 12px}#choices{gap:10px;grid-template-columns:1fr}#choices article{padding:12px 14px}#choices p{margin-bottom:10px;font-size:14.5px}#pitch{margin-bottom:12px}#choices h2{font-size:18px}}
+@media(max-height:560px){#welcome{padding-top:16px}#pitch{font-size:15px;margin-bottom:10px}}

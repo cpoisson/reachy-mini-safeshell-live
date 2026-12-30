@@ -8,6 +8,7 @@ export const TEAL = 0x2fd6c3, AMBER = 0xffb03a, RED = 0xff5a4d;
 const RATE = 50, WATCH = 4; // frames per second; mm under which a gap turns amber
 const FAR = [720, -330, 340], SIDE = [70, 355, 205], BACK = [-110, -350, 215], FRONT = [360, 50, 185];
 const VIEWS = { side_to_side_sway: FRONT, simple_nod: FRONT, amazed1: FRONT, lonely1: [360, 40, 190], fear1: SIDE, waiting: SIDE };
+const LOOK = [470, -250, 260]; // with `look`: one view, then the camera belongs to the user
 const row12 = (a) => new THREE.Matrix4().set(...a, 0, 0, 0, 1);
 const still = (o) => { o.matrixAutoUpdate = false; return o; };
 const Y = new THREE.Vector3(0, 1, 0), va = new THREE.Vector3(), vb = new THREE.Vector3();
@@ -21,7 +22,8 @@ function frameAt(F, part, t) {
   return f;
 }
 
-export async function createStage(canvas, card) {
+/** `above`: the robot stays above the card, also on a wide screen. `look`: another colour for the ghost, drawn as one clean surface behind the robot (the local demo). */
+export async function createStage(canvas, card, look = null, above = false) {
   const [robot, gltf] = await Promise.all([fetch("data/robot.json").then((r) => r.json()), new GLTFLoader().loadAsync("data/robot.glb")]);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 10, 4000);
@@ -49,7 +51,12 @@ export async function createStage(canvas, card) {
   // A posed robot. The ghost, the original behind SafeShell, has a see-through head and rods only.
   function createRig(ghost) {
     const group = new THREE.Group(), head = still(new THREE.Group()); body.add(group); group.add(head);
-    const g = ghost && new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.16, depthWrite: false });
+    const g = ghost && (look ? new THREE.MeshStandardMaterial({ color: look, emissive: look, emissiveIntensity: 0.35, roughness: 0.7, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })
+      : new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.16, depthWrite: false }));
+    if (ghost && look) { // its depth first, so that only the nearest surface shows
+      const depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+      for (const k of ["light", "dark"]) { const m = mesh(`head_${k}`, depth, head); if (m) m.renderOrder = -1; }
+    }
     for (const k of ["light", "dark"]) mesh(`head_${k}`, g || MAT[k], head);
     const ants = ["right", "left"].map((s) => {
       const p = still(new THREE.Group()), a = new THREE.Group();
@@ -58,12 +65,16 @@ export async function createStage(canvas, card) {
       return a;
     });
     const rods = Array.from({ length: 6 }, () => {
-      const mat = ghost ? new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: 0.45 }) : new THREE.MeshStandardMaterial({ color: 0xc9d2d4, roughness: 0.35, metalness: 0.3 });
+      const mat = ghost ? new THREE.MeshBasicMaterial({ color: look ?? RED, transparent: true, opacity: 0.45 }) : new THREE.MeshStandardMaterial({ color: 0xc9d2d4, roughness: 0.35, metalness: 0.3 });
       const m = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 1, 14), mat); group.add(m); return m;
     });
     const balls = ghost ? [] : Array.from({ length: 12 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(5, 14, 10), MAT.dark); group.add(m); return m; });
     const horns = ghost ? [] : robot.horns.map((T) => { const p = still(new THREE.Group()), h = new THREE.Group(); p.matrix.copy(row12(T)); p.add(h); group.add(p); mesh("horn_dark", MAT.dark, h); return h; });
-    return { group, pose(f, colour = null) { // colour: of the rod nearest the rim, or null
+    const fade = (a) => { // 0 to 1, with `look` only
+      group.visible = a > 0.02; g.opacity = 0.3 * a;
+      for (const m of rods) m.material.opacity = 0.35 * a;
+    };
+    return { group, fade, pose(f, colour = null) { // colour: of the rod nearest the rim, or null
       head.matrix.copy(row12(f.head)); head.matrix.elements[14] += robot.headZ; head.matrixWorldNeedsUpdate = true;
       ants.forEach((a, i) => (a.rotation.z = -f.ant[i])); // the robot turns opposite to the URDF joint
       rods.forEach((m, i) => {
@@ -85,28 +96,36 @@ export async function createStage(canvas, card) {
   // The robot is centred in what the card leaves free: beside it on a wide screen, above it otherwise.
   const side = matchMedia("(min-width:900px),(orientation:landscape) and (max-height:500px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, pos = new THREE.Vector3(), aim = new THREE.Vector3();
-  let fly = true, covered = 0, shell = 1, turn = 1, shown = "";
+  let fly = true, own = false, covered = 0, shell = 1, turn = 1, shown = "";
   function resize() {
-    const wide = side.matches;
+    const wide = !above && side.matches, now = wide ? 0 : card.offsetHeight / innerHeight, size = `${innerWidth} ${innerHeight}`;
+    if (look && size === screen && Math.abs(now - covered) < 0.08) return; // a longer message must not move the view
+    screen = size;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight; covered = wide ? 0 : card.offsetHeight / innerHeight;
+    camera.aspect = innerWidth / innerHeight; covered = now;
     camera.setViewOffset(innerWidth, innerHeight, wide ? (innerWidth - card.offsetLeft) / 2 : 0, wide ? -20 : innerHeight * Math.max(0, covered / 2 - 0.03), innerWidth, innerHeight);
-    fly = true;
+    fly = !own;
   }
+  let screen = "";
   addEventListener("resize", resize); new ResizeObserver(resize).observe(card);
-  controls.addEventListener("start", () => (fly = false));
+  controls.addEventListener("start", () => { fly = false; own = !!look; });
 
   /** Draw one moment. `gap`: mm of the part shown, now. Returns its colour. */
-  function draw({ id, frames, version, part, close, t, gap, dt }) {
+  function draw({ id, frames, version, part, close, t, gap, dt, apart = 1 }) {
     const k = calm ? 1 : 1 - Math.exp(-dt * 3.2), f = frameAt(frames[version], part, t), view = `${id} ${part} ${close}`;
-    if (view !== shown) { shown = view; fly = true; }
+    if (view !== shown) { if (!look) fly = true; shown = view; }
     const colour = gap < 0 ? RED : gap < WATCH ? AMBER : TEAL;
-    turn += ((close ? 0 : 1) - turn) * k; body.rotation.z = f.yaw * turn; // close up, the view stays with the body
+    turn += ((close && !look ? 0 : 1) - turn) * k; body.rotation.z = f.yaw * turn; // close up, the view stays with the body
     rig.pose(f, close && part === "rods" && gap < 7 ? colour : null);
-    ghost.group.visible = close && version === "safeshell";
+    ghost.group.visible = (close || !!look) && version === "safeshell";
+    if (look && ghost.group.visible) ghost.fade(apart);
     if (ghost.group.visible) ghost.pose(frameAt(frames.original, part, t + (frames.start.original - frames.start.safeshell) / RATE));
     spark.visible = close && gap < WATCH; spark.position.fromArray(f.at); spark.scale.setScalar(gap < 0 ? 5 : 2.2); spark.material.color.setHex(colour);
     shell += ((close ? 0.18 : 1) - shell) * k; MAT.shell.opacity = shell; MAT.shell.depthWrite = shell > 0.9;
+    if (fly && look) { // placed at once
+      const tall = innerHeight > innerWidth; fly = false;
+      controls.target.set(0, 0, 165); camera.position.fromArray(LOOK).sub(controls.target).multiplyScalar(Math.max(tall ? 1.5 : 1.1, 0.72 / (1 - covered))).add(controls.target);
+    }
     if (fly) {
       const tall = innerHeight > innerWidth, zoom = close ? Math.max(tall ? 1.75 : 1.25, 0.72 / (1 - covered)) : Math.max(tall ? 1.6 : 1.05, 0.72 / (1 - covered));
       aim.set(0, 0, close ? 150 : 172); pos.fromArray(close ? VIEWS[id] ?? BACK : FAR).sub(aim).multiplyScalar(zoom).add(aim);
@@ -116,5 +135,5 @@ export async function createStage(canvas, card) {
     controls.update(); renderer.render(scene, camera);
     return colour;
   }
-  return { draw };
+  return { draw, camera };
 }

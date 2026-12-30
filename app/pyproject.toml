@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reachy_mini_safeshell_live"
+version = "0.0.0" # tools/deploy.sh sets it, from the release tag
+description = "Drive Reachy Mini's head by hand; SafeShell keeps it off the shell"
+authors = [{ name = "Charles Poisson" }]
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "reachy-mini>=1.15.1",
+    # A range, not a version: the apps of a robot share one environment.
+    "reachy-mini-safeshell>=0.1.0a6,<0.2",
+    "fastapi",
+    "uvicorn",
+    "websockets",
+    "numpy",
+]
+keywords = ["reachy-mini-app"]
+
+[project.urls]
+Repository = "https://github.com/cpoisson/reachy-mini-safeshell-live"
+
+[project.entry-points."reachy_mini_apps"]
+reachy_mini_safeshell_live = "reachy_mini_safeshell_live.main:SafeShellLive"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+reachy_mini_safeshell_live = ["static/**/*"]
