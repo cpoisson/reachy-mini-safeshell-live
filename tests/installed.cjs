@@ -25,6 +25,7 @@ const state = async () => (await (await fetch(`http://127.0.0.1:${DAEMON}/api/st
   const env = { ...process.env, PYTHONPATH: path.join(tmp, "site") }, run = (...a) => { const p = spawn(PY, a, { cwd: tmp, env, stdio: ["ignore", "pipe", "pipe"] }); p.log = ""; for (const s of [p.stdout, p.stderr]) s.on("data", (d) => (p.log += d)); procs.push(p); return p; };
   const entry = execFileSync(PY, ["-c", "from importlib.metadata import entry_points as e; print(*[x.value for x in e(group='reachy_mini_apps') if x.name == 'reachy_mini_safeshell_live'])"], { env }).toString().trim();
   assert.equal(entry, "reachy_mini_safeshell_live.main:SafeShellLive");
+  for (const f of ["data/LICENSE.md", "vendor/THREE-LICENSE", "credits.js"]) assert(fs.existsSync(path.join(tmp, "site/reachy_mini_safeshell_live/static", f)), `${f} is in the package`);
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     run("-m", "reachy_mini.daemon.app.main", "--mockup-sim", "--no-media", "--no-wake-up-on-start", "--no-goto-sleep-on-stop", "--no-preload-datasets", "--fastapi-host", "127.0.0.1", "--fastapi-port", `${DAEMON}`);
@@ -42,6 +43,12 @@ const state = async () => (await (await fetch(`http://127.0.0.1:${DAEMON}/api/st
     assert.equal(states.at(-1).on, true, "the page starts the robot"); assert.equal(await page.isVisible("#link"), false, "no robot to choose");
     await wait(4500); assert.equal(await page.textContent("#message"), "Sent as asked");
     const fits = await page.evaluate(() => { const m = document.querySelector("main"); return m.scrollHeight <= m.clientHeight + 1 && m.getBoundingClientRect().bottom <= innerHeight; }); assert(fits, "the panel fits");
+    assert.equal(await page.isVisible(".credits p"), false); await page.click(".credits summary"); assert.match(await page.innerText(".credits p"), /Pollen Robotics, CC BY-NC-SA/);
+    if (shots) await page.screenshot({ path: path.join(shots, "credits.png") });
+    await page.click(".credits summary");
+    // The readouts keep their place, whatever they say.
+    const places = await page.evaluate(() => { const o = document.querySelector("#gapHead output"), was = o.textContent, x = ["3.0 mm", "-19.9 mm", "< -20 mm"].map((t) => { o.textContent = t; const g = document.querySelector("#gap"), r = g.getBoundingClientRect(); return [r.left, r.height, o.scrollWidth <= o.clientWidth].join(); }); o.textContent = was; return x; });
+    assert(places.every((x) => x === places[0] && x.endsWith("true")), `no jump: ${places.join(" / ")}`);
     const b = await page.locator("#pad").boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.97, { steps: 6 }); await wait(1500); await page.mouse.up();
     if (shots) await page.screenshot({ path: path.join(shots, "installed.png") });
     assert(states.at(-1).original.headMm < 0 && states.at(-1).safeshell.headMm > 0, "SafeShell corrects");

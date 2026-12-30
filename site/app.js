@@ -1,3 +1,4 @@
+import { credits } from "./credits.js";
 import { Player } from "./player.js";
 
 const $ = (id) => document.getElementById(id), $$ = (s) => [...document.querySelectorAll(s)];
@@ -121,6 +122,7 @@ export async function start(reachy) {
   for (const b of $$("[data-close]")) b.onclick = () => { S.close = !!+b.dataset.close; update(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("warning").open) player.stop(); });
 
+  credits(document.querySelector(".credits"));
   choose(S.move);
   $("app").hidden = false;
   requestAnimationFrame(tick);

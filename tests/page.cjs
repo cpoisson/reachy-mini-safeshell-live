@@ -76,6 +76,8 @@ const EMBED = `export async function connectToHost() {
       if (shots) { await sleep(1500); await p.screenshot({ path: `${shots}/${id}.png` }); }
     }
 
+    await p.click(".credits summary"); assert.match(await p.innerText(".credits p"), /Pollen Robotics, CC BY-NC-SA/); await p.click(".credits summary");
+
     // A whole move, from the sleep pose; ends at neutral.
     await pick("amazed1"); await p.click("#play"); await says("Going to the start"); await says("Playing on the robot: SafeShell"); await idle();
     assert.equal(await message(), ""); near(flat(await state()), NEUTRAL, 0.01, "neutral at the end");
@@ -130,6 +132,7 @@ const EMBED = `export async function connectToHost() {
     const first = async (q) => { const v = await browser.newPage({ viewport: { width: 1200, height: 760 } }); await v.goto(url + q); return v; };
     let v = await first("?__theme=dark"); await v.waitForSelector("#first #stage.ready", { timeout: 60000 });
     if (shots) await v.screenshot({ path: path.join(shots, "first.png") });
+    assert.match(await v.innerText(".credits p"), /Pollen Robotics, CC BY-NC-SA/);
     await v.click("#get"); assert(await v.isVisible("#install")); await v.click("#install button");
     await v.click("#compare"); await v.waitForSelector("#root *", { timeout: 60000 }); assert.equal(await v.$("#first"), null); await v.close();
     v = await first("?code=x&state=y"); await v.waitForSelector("#root *", { timeout: 60000 }); assert.equal(await v.$("#first"), null); await v.close();

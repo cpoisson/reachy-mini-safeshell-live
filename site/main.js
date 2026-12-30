@@ -42,5 +42,5 @@ if (embedded) {
     new MutationObserver((_, o) => { o.disconnect(); address((q) => q.delete("theme")); })
       .observe(document.documentElement, { attributeFilter: ["data-theme"] });
   }
-  mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🐢", enableMicrophone: false });
+  mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🛡️", enableMicrophone: false });
 }

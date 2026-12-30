@@ -1,6 +1,6 @@
 ---
 title: SafeShell Live
-emoji: 🐢
+emoji: 🛡️
 colorFrom: green
 colorTo: gray
 sdk: static

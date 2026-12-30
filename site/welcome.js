@@ -1,4 +1,5 @@
 // The first screen of the Space: compare moves here, or get the app. In the style of SafeShell in a nutshell.
+import { credits } from "./credits.js";
 import { createStage } from "./stage.js";
 
 const HTML = `
@@ -22,6 +23,7 @@ const HTML = `
   </div>
   <p class="fine">No robot? See <a href="https://huggingface.co/spaces/cpoisson/reachy-mini-safeshell-explained" target="_blank" rel="noopener">SafeShell in a nutshell</a>.
     The code is on <a href="https://github.com/cpoisson/reachy-mini-safeshell-live" target="_blank" rel="noopener">GitHub</a>.</p>
+  <details class="credits"></details>
 </section>
 <dialog id="install">
   <form method="dialog">
@@ -43,6 +45,9 @@ export async function welcome() {
   const root = document.createElement("div"); root.id = "first"; root.innerHTML = HTML; document.body.append(root);
   const $ = (id) => root.querySelector(`#${id}`);
   $("get").onclick = () => $("install").showModal();
+  const more = root.querySelector(".credits"); credits(more);
+  more.open = innerWidth > 560 && innerHeight > 700; // on a small screen, the robot and the choices keep the room
+  more.ontoggle = () => more.open && more.scrollIntoView({ block: "end" });
   let open = true;
   robot($("stage"), $("welcome"), () => open).catch(console.error); // a picture only: the choices work without it
   await new Promise((ok) => ($("compare").onclick = ok));

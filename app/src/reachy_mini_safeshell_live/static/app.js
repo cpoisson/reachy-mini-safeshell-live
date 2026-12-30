@@ -1,4 +1,5 @@
 // The page of main.py: sends what you ask for, draws what the server answers.
+import { credits } from "./credits.js";
 import { createStage } from "./stage.js";
 
 const BLUE = 0x5aa9ff; // what you ask for; red is for a contact only
@@ -10,6 +11,7 @@ const goal = [0, 0, 0, 0, 0, 0, 0], ui = { part: "head", close: true };
 
 let low, high, real, link, state, dirty = false, dragging = false;
 
+credits(document.querySelector(".credits"));
 const stage = await createStage($("stage"), document.querySelector("main"), BLUE);
 globalThis.stage = stage; // for the tests
 const ws = new WebSocket(`ws://${location.host}/ws`);
