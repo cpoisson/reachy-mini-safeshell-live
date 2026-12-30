@@ -29,7 +29,7 @@ export async function start(reachy) {
   function title() {
     const who = [hits("head") && "head", hits("rods") && "rods"].filter(Boolean).join(" and ");
     if (S.move.rests) return S.move.note.replace(/\.$/, "");
-    if (!who) return "SafeShell does not change this move";
+    if (!who) return S.move.changed ? "SafeShell changes this move a little" : "SafeShell does not change this move";
     const many = who !== "head";
     return S.version === "original" ? `The ${who} ${many ? "hit" : "hits"} the shell` : `The ${who} ${many ? "do" : "does"} not hit the shell`;
   }

@@ -71,6 +71,11 @@ const EMBED = `export async function connectToHost() {
     }
     await sleep(300); assert.equal(await plays(), 0);
 
+    for (const [id, says] of [["simple_nod", "SafeShell changes this move a little"], ["amazed1", "SafeShell does not change this move"]]) {
+      await pick(id); assert.equal(await p.textContent("#title"), says);
+      if (shots) { await sleep(1500); await p.screenshot({ path: `${shots}/${id}.png` }); }
+    }
+
     // A whole move, from the sleep pose; ends at neutral.
     await pick("amazed1"); await p.click("#play"); await says("Going to the start"); await says("Playing on the robot: SafeShell"); await idle();
     assert.equal(await message(), ""); near(flat(await state()), NEUTRAL, 0.01, "neutral at the end");

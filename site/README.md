@@ -41,15 +41,17 @@ The robot plays each move on its own: if the connection drops, Stop cannot reach
 
 | Move | Original | With SafeShell |
 |---|---|---|
-| Nod, Amazed | Clear | Unchanged |
+| Nod | Clear | Changed a little (1.2 mm and 1.6° at most), for more room at the front |
+| Amazed | Clear | Unchanged |
 | Sway, Bored | The rods hit | The rods stay clear |
 | Dance, Headbang | The head and rods hit | Both stay clear |
 | Lonely, Fear | The head hits | The head stays clear |
 | Waiting | The head rests slowly on the shell | It still rests there |
 
-These are predictions, made with a model of one robot. On that robot, Sway and Dance still touched slightly with
-SafeShell. The page asks for a confirmation before each original with a predicted contact: such a move can hit the
-shell hard. The moves play without their sounds, so that you can hear a contact.
+These are predictions, made with a model of one robot. On that robot, Sway and Dance still touched slightly with an
+earlier SafeShell, which kept smaller margins. A light touch can remain. The page asks for a confirmation before each
+original with a predicted contact: such a move can hit the shell hard. The moves play without their sounds, so that you
+can hear a contact.
 
 ## Drive the head yourself
 

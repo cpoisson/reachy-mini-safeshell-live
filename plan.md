@@ -9,24 +9,24 @@ companion to the browser demo, SafeShell Explained.
 
 ## Moves
 
-Gaps are predicted with SafeShell 0.1.0a4 and `reachy_mini` 1.16.0. The prediction includes motor lag and overshoot.
-**Head** is the smallest gap to the shell. **Rods** is the smallest slack of the rod rule. A negative value is a
-predicted contact.
+Gaps are predicted with SafeShell 0.1.0a6 and `reachy_mini` 1.16.0. The prediction includes motor lag and overshoot.
+**Head** is the smallest gap to the shell. **Rods** is the smallest slack of the rod rule, without its fixed margin of
+2 mm. A negative value is a predicted contact.
 
 | Move | Shows | Head, original → SafeShell (mm) | Rods, original → SafeShell (mm) | Frames changed | Seen on the robot, original |
 |---|---|---|---|---|---|
-| `simple_nod` | SafeShell changes nothing | 8.1 → 8.1 | 4.8 → 4.8 | 0 % | No contact |
+| `simple_nod` | Clear; SafeShell changes it a little (1.2 mm, 1.6° at most) | 8.1 → 8.8 | 4.8 → 4.1 | 88 % | No contact |
 | `amazed1` | SafeShell changes nothing | 9.4 → 9.4 | 11.3 → 11.3 | 0 % | No contact |
-| `side_to_side_sway` | **Rods only**: rods 2, 3 and 5 | 16.8 → 14.7 | **-7.3** → 0.5 | 89 % | The rods hit both sides |
-| `boredom2` | **Rods only**: rods 3 and 4, small correction | 8.3 → 8.3 | **-7.9** → 0.2 | 15 % | Not labelled |
-| `dance2` | **Head and rods**: rods 3 and 4 | **-11.5** → 2.2 | **-7.7** → 0.5 | 56 % | Shell and rod contact |
-| `headbanger_combo` | Back of the head, fast | **-0.7** → 6.8 | **-1.3** → 2.1 | 99 % | Hard hit |
-| `lonely1` | Right cheek | **-12.5** → 2.9 | 10.4 → 8.2 | 43 % | Contact |
-| `fear1` | The command is safe, the overshoot hits | **-2.5** → 4.8 | 3.3 → 2.8 | 41 % | Hard hit at the back |
+| `side_to_side_sway` | **Rods only**: rods 2, 3 and 5 | 16.8 → 14.0 | **-7.3** → 2.7 | 95 % | The rods hit both sides |
+| `boredom2` | **Rods only**: rods 3 and 4, short correction | 8.3 → 8.3 | **-7.9** → 1.8 | 15 % | Not labelled |
+| `dance2` | **Head and rods**: rods 3 and 4 | **-11.5** → 2.9 | **-7.7** → 2.5 | 63 % | Shell and rod contact |
+| `headbanger_combo` | Back of the head, fast | **-0.7** → 9.6 | **-1.3** → 3.5 | 100 % | Hard hit |
+| `lonely1` | Right cheek | **-12.5** → 3.0 | 10.4 → 8.2 | 44 % | Contact |
+| `fear1` | The command is safe, the overshoot hits | **-2.5** → 4.8 | 3.3 → 2.8 | 43 % | Hard hit at the back |
 | `waiting` | Slow rest on the shell, kept by design | -6.2 → -5.9 | 9.7 → 9.8 | 14 % | Slow touch, acceptable |
 
-With SafeShell, the operator still saw slight rod touches on `side_to_side_sway` and `dance2` (development versions,
-one robot). The demo must not promise zero contact.
+With SafeShell, the operator still saw slight rod touches on `side_to_side_sway` and `dance2` (development versions
+with smaller margins, one robot). The demo must not promise zero contact.
 
 Left out: `dying1` (heavy hit, and its correction loses expression) and `helpful1` (still touched after correction).
 
@@ -62,7 +62,8 @@ The warning must not use `check()`. `check()` tests commanded head poses only: i
 - Stop ends the move, then sets the target to the measured pose, so that the motors do not press on the shell. It does
   not cut the torque.
 - Face tracking and speech wobble are switched off before each move: the daemon adds them after SafeShell.
-- The predictions come from `PredictiveFilter.predict_move`, which is internal: SafeShell is pinned to 0.1.0a4.
+- The predictions come from `PredictiveFilter.predict_move`, which is internal: SafeShell is pinned to 0.1.0a6.
+  `rod_slack` includes the fixed margin of the rods since 0.1.0a5: `tools/moves.py` sets it to 0, so that 0 is a contact.
 
 ## Existing work
 
