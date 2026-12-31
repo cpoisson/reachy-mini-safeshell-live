@@ -25,6 +25,7 @@ RATE = 50.0
 # Peak speeds between neutral and a move. The head may come within 6 mm of the shell at up to 20 mm/s.
 PEAK_M_S, PEAK_RAD_S = 0.018, math.radians(30)
 MIN_TRAVEL_S = 1.0
+ROD_RADIUS = 2.5  # mm: a gap is measured from the surface of a rod
 
 MOVES = {
     "yeah_nod": ("dance:yeah_nod", "Nod"),
@@ -56,7 +57,9 @@ class Sequence:
     start: int  # first frame of the move
     end: int  # one past its last frame
     head_mm: np.ndarray  # predicted gap between the head and the shell
-    rods_mm: np.ndarray  # predicted slack of the rod rule, without its fixed margin; negative: contact
+    rods_mm: np.ndarray  # predicted gap between the nearest rod and the rim, with the rods' head ends; negative: contact
+    rod: np.ndarray  # the nearest rod, 0 to 5
+    at_end: np.ndarray  # whether its head end is the nearest part
     poses: np.ndarray  # predicted head poses, in the frame that turns with the body
 
     @property
@@ -124,9 +127,16 @@ def frames(tr) -> list[Target]:
 
 @lru_cache(1)
 def _filter():
-    # `rod_slack` subtracts SafeShell's fixed margin of the rods, 2 mm since 0.1.0a5. Without it, 0 is still a contact.
-    return native.PredictiveFilter(get_profile("pollen-fine").native(), str(Path(reachy_mini.__file__).parent),
-                                   overrides='{"rod_static_mm": 0}')
+    return native.PredictiveFilter(get_profile("pollen-fine").native(), str(Path(reachy_mini.__file__).parent))
+
+
+def rod_gaps(p) -> np.ndarray:
+    """Per frame of a prediction, the gaps to the rim of the six shafts, then of the six head ends [mm].
+
+    Not `rod_slack`: SafeShell's margins and its allowance for speed are in it, so 0 would not be a contact.
+    """
+    ends = [_filter().rod_ends(np.ascontiguousarray(pose)) for pose in p["rod_poses"]]
+    return np.hstack([np.asarray(p["rod_c"], float) - ROD_RADIUS, np.array(ends, float)])
 
 
 def sequence(tr) -> Sequence:
@@ -134,10 +144,12 @@ def sequence(tr) -> Sequence:
     lead, back = travel(NEUTRAL, move[0])[:-1], travel(move[-1], NEUTRAL)[1:]
     targets = lead + move + back
     p = _filter().predict_move(np.ascontiguousarray([world_to_body(t.head, t.body_yaw) for t in targets]))
-    head, rods = np.asarray(p["head"], float), np.asarray(p["rod_slack"], float)
+    head, parts = np.asarray(p["head"], float), rod_gaps(p)
+    rods, nearest = parts.min(1), parts.argmin(1)
     if not (len(head) == len(rods) == len(targets) and np.isfinite(head).all() and np.isfinite(rods).all()):
         raise ValueError(f"{tr.name}: the prediction is incomplete")
-    return Sequence(targets, len(lead), len(lead) + len(move), head, rods, np.array(p["poses"], float))
+    return Sequence(targets, len(lead), len(lead) + len(move), head, rods, nearest % 6, nearest > 5,
+                    np.array(p["poses"], float))
 
 
 def load(move_id: str) -> DemoMove:

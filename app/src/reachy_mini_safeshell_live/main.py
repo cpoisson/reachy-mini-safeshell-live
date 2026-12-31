@@ -125,18 +125,25 @@ class Stream:
             return self.shown
         poses = [self.poses[0]] * (WINDOW - len(self.poses)) + list(self.poses)
         p = self.filter.predict_move(np.ascontiguousarray(poses))
-        pose, rods = np.array(p["poses"][-1], float), np.array(p["rod_c"][-1], float)
+        pose, rods = np.array(p["poses"][-1], float), self.rods(p["rod_c"][-1], p["rod_poses"][-1])
         if not np.isfinite(pose).all():
             pose = self.poses[-1]
-        reached = rods.shape == (6,) and np.isfinite(rods).all()  # else the motors cannot take the head there
-        self.shown = self.view(pose, yaw, antennas, float(rods.min()) - ROD_RADIUS if reached else None, int(np.argmin(rods)) if reached else -1)
+        self.shown = self.view(pose, yaw, antennas, *rods)
         return self.shown
 
     def at(self, pose, yaw, antennas, joints=None) -> dict:
         """The view of a pose as it is, in the body frame, without a prediction."""
-        rods = self.filter.rod_centres(np.ascontiguousarray(pose), joints)
-        return self.view(pose, yaw, antennas, None if rods is None else min(rods) - ROD_RADIUS,
-                         -1 if rods is None else int(np.argmin(rods)))
+        return self.view(pose, yaw, antennas, *self.rods(self.filter.rod_centres(np.ascontiguousarray(pose), joints), pose))
+
+    def rods(self, lines, pose) -> tuple[float | None, int]:
+        """The smallest gap [mm] of the rods to the rim, with their head ends, and the rod that has it.
+
+        `lines`: the distances of the six centre lines. None: the motors cannot take the head there."""
+        ends = None if pose is None else self.filter.rod_ends(np.ascontiguousarray(pose))
+        if lines is None or ends is None:
+            return None, -1
+        gaps = np.array([*(np.array(lines, float) - ROD_RADIUS), *ends])
+        return (float(gaps.min()), int(gaps.argmin()) % 6) if np.isfinite(gaps).all() else (None, -1)
 
     def clear(self) -> None:
         self.poses.clear()

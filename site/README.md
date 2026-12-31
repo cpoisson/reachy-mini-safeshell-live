@@ -43,8 +43,8 @@ The robot plays each move on its own: if the connection drops, Stop cannot reach
 |---|---|---|
 | Nod, Amazed | Clear | Unchanged |
 | Sway, Bored | The rods hit | The rods stay clear |
-| Dance, Headbang | The head and rods hit | Both stay clear |
-| Lonely, Fear | The head hits | The head stays clear |
+| Dance | The head and rods hit | Both stay clear |
+| Headbang, Lonely, Fear | The head hits | The head stays clear |
 | Waiting | The head rests slowly on the shell | It still rests there |
 
 These are predictions, made with a model of one robot. On that robot, Sway and Dance still touched slightly with an
