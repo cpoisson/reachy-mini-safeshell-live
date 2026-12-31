@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from moves import MOVES, load
+from moves import MOVES, _filter, load
 
 DATA = Path(__file__).parents[1] / "site" / "data"
 MOVE_LIST = {m["id"]: m for m in json.loads((DATA / "moves.json").read_text())["moves"]}
@@ -39,5 +39,12 @@ def test_sequences(name):
         moving[version] = targets[summary["start"]:fresh.versions[version].end]
     a, b = moving.values()
     assert [t["antennas"] for t in a] == [t["antennas"] for t in b]
-    if name in ("simple_nod", "amazed1"):
-        assert np.allclose([t["head"] for t in a], [t["head"] for t in b], atol=1e-5)
+    # The page says that SafeShell does not change the moves without a contact.
+    unchanged = MOVE_LIST[name]["label"] == "Clear"
+    assert unchanged == (name in ("yeah_nod", "amazed1")) == np.allclose([t["head"] for t in a], [t["head"] for t in b], atol=1e-5)
+
+
+def test_ruler():
+    """At rest, the rods' figure is their distance: SafeShell's margins are not in it, so 0 is a contact."""
+    p = _filter().predict_move(np.ascontiguousarray([np.eye(4)] * 50))
+    assert np.allclose(p["rod_slack"], np.min(p["rod_c"], axis=1))

@@ -1,13 +1,20 @@
-// Standalone: Pollen's host shell signs in and connects to a robot. Embedded by it: the app.
+// Standalone: a first screen, then Pollen's host shell signs in and connects to a robot. Embedded by it: the app.
 // One exact SDK version everywhere: the SDK, the host shell and the robot share a protocol.
 const SDK = "https://cdn.jsdelivr.net/npm/@pollen-robotics/reachy-mini-sdk@1.16.0";
+
+const params = new URLSearchParams(location.search), embedded = params.get("embedded") === "1" || params.get("embed") === "1";
+// Back from the sign-in, or once chosen in this tab, the first screen does not come again.
+const chosen = () => { try { return sessionStorage.compare === "1"; } catch { return false; } };
+if (!embedded && !["code", "state", "error"].some((k) => params.has(k)) && !chosen()) {
+  await (await import("./welcome.js")).welcome();
+  try { sessionStorage.compare = "1"; } catch { /* private window */ }
+}
 
 const { ReachyMini } = await import(`${SDK}/+esm`);
 window.ReachyMini = ReachyMini; // the host shell and the embed wait for it
 window.dispatchEvent(new Event("reachymini:ready"));
 
-const params = new URLSearchParams(location.search);
-if (params.get("embedded") === "1" || params.get("embed") === "1") {
+if (embedded) {
   try {
     const [{ connectToHost }, { safelyReturnToPose }, { start }] = await Promise.all([
       import(`${SDK}/host/dist/entry/embed.js`), import(`${SDK}/animation/+esm`), import("./app.js")]);
@@ -35,5 +42,5 @@ if (params.get("embedded") === "1" || params.get("embed") === "1") {
     new MutationObserver((_, o) => { o.disconnect(); address((q) => q.delete("theme")); })
       .observe(document.documentElement, { attributeFilter: ["data-theme"] });
   }
-  mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🐢", enableMicrophone: false });
+  mountHost({ appName: "SafeShell Live", appIconUrl: "public/icon.svg", appEmoji: "🛡️", enableMicrophone: false });
 }

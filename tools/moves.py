@@ -27,7 +27,7 @@ PEAK_M_S, PEAK_RAD_S = 0.018, math.radians(30)
 MIN_TRAVEL_S = 1.0
 
 MOVES = {
-    "simple_nod": ("dance:simple_nod", "Nod"),
+    "yeah_nod": ("dance:yeah_nod", "Nod"),
     "amazed1": ("emo:amazed1", "Amazed"),
     "side_to_side_sway": ("dance:side_to_side_sway", "Sway"),
     "boredom2": ("emo:boredom2", "Bored"),
@@ -56,7 +56,7 @@ class Sequence:
     start: int  # first frame of the move
     end: int  # one past its last frame
     head_mm: np.ndarray  # predicted gap between the head and the shell
-    rods_mm: np.ndarray  # predicted slack of the rod rule; negative: contact
+    rods_mm: np.ndarray  # predicted slack of the rod rule, without its fixed margin; negative: contact
     poses: np.ndarray  # predicted head poses, in the frame that turns with the body
 
     @property
@@ -124,7 +124,9 @@ def frames(tr) -> list[Target]:
 
 @lru_cache(1)
 def _filter():
-    return native.PredictiveFilter(get_profile("pollen-fine").native(), str(Path(reachy_mini.__file__).parent))
+    # `rod_slack` subtracts SafeShell's fixed margin of the rods, 2 mm since 0.1.0a5. Without it, 0 is still a contact.
+    return native.PredictiveFilter(get_profile("pollen-fine").native(), str(Path(reachy_mini.__file__).parent),
+                                   overrides='{"rod_static_mm": 0}')
 
 
 def sequence(tr) -> Sequence:
