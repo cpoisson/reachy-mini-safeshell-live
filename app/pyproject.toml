@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = [
     "reachy-mini>=1.15.1",
     # A range, not a version: the apps of a robot share one environment.
-    "reachy-mini-safeshell>=0.1.0a6,<0.2",
+    "reachy-mini-safeshell>=0.1.0a7,<0.2",
     "fastapi",
     "uvicorn",
     "websockets",

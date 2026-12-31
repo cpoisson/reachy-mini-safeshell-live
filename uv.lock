@@ -1914,7 +1914,7 @@ wheels = [
 
 [[package]]
 name = "reachy-mini-safeshell"
-version = "0.1.0a6"
+version = "0.1.0a7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
@@ -1922,12 +1922,12 @@ dependencies = [
     { name = "reachy-mini" },
     { name = "reachy-mini-dances-library" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ea/50/626ccc708c5b5bf3a4b3fd2993563a0ecc7e251039d3f294aa1292eccc05/reachy_mini_safeshell-0.1.0a6.tar.gz", hash = "sha256:be4d5fec127ce546950ab5fac73468fa7a36daba2394d85988c37693e71080f4", size = 184740, upload-time = "2026-12-30T22:01:09.317Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d1/0e/0c44707b95f7560f578b5e82e65f24936421ba483b2042c22a8d03762dcf/reachy_mini_safeshell-0.1.0a7.tar.gz", hash = "sha256:df7b93309c3fdbeb75ee662da4d073ed07bf09b9ea90c1e7fa1bfbfad1e7fa65", size = 189192, upload-time = "2026-12-31T13:29:21.247Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/68/25/cfe2acf74f28da229ea2ccbd39a19b48f76e78265537eaaabfbfdfc930cf/reachy_mini_safeshell-0.1.0a6-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:799ef6ae60f0819ee91848527ab3931b16ac17571bc9874c03ee7f6482a5ca91", size = 943267, upload-time = "2026-12-30T22:01:03.094Z" },
-    { url = "https://files.pythonhosted.org/packages/35/bb/c9d4aece09ef98dccd1232679b81925ca3a4d41cacdbb28c7a6e3cbc95e6/reachy_mini_safeshell-0.1.0a6-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:0852e1904dcf68bc4c81e9e2f7b38de89ca68081e0a5c5c64f6352a54eb50687", size = 977152, upload-time = "2026-12-30T22:01:04.772Z" },
-    { url = "https://files.pythonhosted.org/packages/26/87/9abf1cef3df4c215e181729c97cc00956fe6619c84beb8d421e6bdf0bc02/reachy_mini_safeshell-0.1.0a6-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:9bc386c8ec79e240ef16181b30561aa1fb74985f5d29e9892b0c195c9ed05af6", size = 1047125, upload-time = "2026-12-30T22:01:06.19Z" },
-    { url = "https://files.pythonhosted.org/packages/5c/43/c09dfd9611fd13c92d1e251658c3bae84e916a19672cc7758783f37f14b7/reachy_mini_safeshell-0.1.0a6-cp311-abi3-win_amd64.whl", hash = "sha256:1b1b437b7ee129ac7d63f125401dead42bcbf2135f901a51c85b0a2234864a08", size = 959475, upload-time = "2026-12-30T22:01:07.833Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/4c/a154f6f1f57a34345939921f5eaf4e79237f300e289c78585bd2f2c65ea2/reachy_mini_safeshell-0.1.0a7-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:03912e7caee26cf303672b5691f596d5aaa2336e0d6e5fdcb9d6cd890fb65579", size = 959245, upload-time = "2026-12-31T13:29:15.927Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/a4/d2a2e97de304637be2340e4fd51b10271e8d8f507477b1740694e38c0548/reachy_mini_safeshell-0.1.0a7-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:f1adcbabae760e805382cbc0d00352a7b7f58685a0d76ab5d7250b84052d50da", size = 994968, upload-time = "2026-12-31T13:29:17.314Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/f4/96433f0458106dd1553cf7024d510dc5aee2b7ee46f406a288ebcfd55c50/reachy_mini_safeshell-0.1.0a7-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:abebe5c27b5a099f09371fc889f8a1b3278d7adfc91c3184ac775a3136dc4bca", size = 1065781, upload-time = "2026-12-31T13:29:18.868Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/0e/8b9a0763e5ab2e3c777ac75ecf1832385537c8f8d6bc0cf989e022da807d/reachy_mini_safeshell-0.1.0a7-cp311-abi3-win_amd64.whl", hash = "sha256:96fe6f255a23e9dcbd888492601c4e59bf23fa6ffbbe9022088b8dd7edc6927c", size = 978703, upload-time = "2026-12-31T13:29:20.054Z" },
 ]
 
 [[package]]
@@ -1950,7 +1950,7 @@ dev = [
 requires-dist = [
     { name = "numpy" },
     { name = "reachy-mini", specifier = "==1.16.0" },
-    { name = "reachy-mini-safeshell", specifier = "==0.1.0a6" },
+    { name = "reachy-mini-safeshell", specifier = "==0.1.0a7" },
 ]
 
 [package.metadata.requires-dev]

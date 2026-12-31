@@ -5,13 +5,13 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from moves import MOVES, _filter, load
+from moves import MOVES, ROD_RADIUS, _filter, load, rod_gaps
 
 DATA = Path(__file__).parents[1] / "site" / "data"
 MOVE_LIST = {m["id"]: m for m in json.loads((DATA / "moves.json").read_text())["moves"]}
 ORIGINAL_HITS = {
     "side_to_side_sway": "The rods are", "boredom2": "The rods are", "dance2": "The head and rods are",
-    "headbanger_combo": "The head and rods are", "lonely1": "The head is", "fear1": "The head is"}
+    "headbanger_combo": "The head is", "lonely1": "The head is", "fear1": "The head is"}
 
 
 def test_warnings():
@@ -44,7 +44,14 @@ def test_sequences(name):
     assert unchanged == (name in ("yeah_nod", "amazed1")) == np.allclose([t["head"] for t in a], [t["head"] for t in b], atol=1e-5)
 
 
-def test_ruler():
-    """At rest, the rods' figure is their distance: SafeShell's margins are not in it, so 0 is a contact."""
-    p = _filter().predict_move(np.ascontiguousarray([np.eye(4)] * 50))
-    assert np.allclose(p["rod_slack"], np.min(p["rod_c"], axis=1))
+def test_rod_gaps():
+    """The rods' figure is a distance: margins and speed are not in it, and the rods' head ends are."""
+    head = np.eye(4)
+    head[2, 3] = -0.03
+    p = _filter().predict_move(np.ascontiguousarray([np.eye(4)] * 20 + [head] * 80))
+    gaps = rod_gaps(p)
+    assert gaps.shape == (100, 12)
+    last = np.ascontiguousarray(p["rod_poses"][-1])
+    assert np.allclose(gaps[-1, :6], np.array(_filter().rod_centres(last)) - ROD_RADIUS, atol=1e-3)
+    assert np.allclose(gaps[-1, 6:], _filter().rod_ends(last))
+    assert load("headbanger_combo").versions["original"].at_end.any()

@@ -57,7 +57,7 @@ export async function start(reachy) {
     $("play").disabled = busy;
     $("stop").disabled = !busy;
     $("gap").hidden = !S.close;
-    $("part").textContent = S.part === "head" ? "head to shell" : "rod margin";
+    $("part").textContent = S.part === "head" ? "head to shell" : "rods to shell";
     $("chart").setAttribute("aria-label", Object.entries(S.move.versions).map(([n, v]) => `${NAMES[n]}: ${v[`${S.part}Min`]} mm at the closest`).join(". "));
     if (busy) $("message").textContent = PHASES[phase] ?? `Playing on the robot: ${NAMES[S.version]}`;
   }

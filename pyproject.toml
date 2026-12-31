@@ -5,7 +5,7 @@ description = "Builds and tests the data of the SafeShell Live Space."
 requires-python = ">=3.12"
 dependencies = [
     # Pinned: moves.py reads the predicted head and rod motion from SafeShell's internal filter.
-    "reachy-mini-safeshell==0.1.0a6",
+    "reachy-mini-safeshell==0.1.0a7",
     "reachy_mini==1.16.0",
     "numpy",
 ]
